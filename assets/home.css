@@ -37,12 +37,12 @@ h1,h2,h3{font-family:var(--display);font-weight:400}
 .who{color:var(--muted)}
 nav{display:flex;flex-wrap:wrap;gap:0 24px}
 nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:4px}
-.languages{display:flex;gap:4px}
-.languages a{display:inline-flex;align-items:center;justify-content:center;
-  min-height:44px;min-width:44px;padding:8px;color:var(--muted);
-  border-bottom:2px solid transparent}
-.languages a[aria-current="true"]{border-color:var(--accent);color:var(--ink);font-weight:700}
-.languages a:hover{text-decoration:none;color:var(--ink)}
+/* Toggle bahasa tunggal: satu tombol yang menyebut bahasa TUJUAN. */
+.languages{display:flex}
+.langbtn{display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 4px;color:var(--muted);
+  font-family:var(--mono);font-size:var(--label);line-height:1;white-space:nowrap}
+.langbtn:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 
 /* ---------- hero ---------- */
 .hero{padding-block:80px 64px}
@@ -111,8 +111,11 @@ footer .copyright{margin-right:auto}
 @media(max-width:640px){
   :root{--gutter:20px;--hero:48px;--section:48px}
   .masthead .wrap{gap:4px 12px}
-  .who{flex-basis:100%}
-  nav{gap:0 16px}
+  /* Mobile: baris 1 = nama + tombol bahasa, baris 2 = nav penuh. Tanpa ini
+     tombol bahasa jatuh ke baris ketiga sendiri dan terlihat terlepas. */
+  .who{flex-basis:auto;margin-right:auto}
+  .languages{order:1}
+  nav{order:2;flex-basis:100%;gap:0 16px}
   .hero{padding-block:48px}
   .actions{gap:8px}
   .btn{flex:1 1 auto;padding:14px 16px}

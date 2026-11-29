@@ -6,7 +6,9 @@
 set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-MIG="$HOME/.hermes/cache/scratch/email-mig"
+# Fixture harus permanen. Versi lama menunjuk ~/.hermes/cache/scratch/email-mig
+# yang dipangkas 24 jam, jadi tes ini menghijau sekali lalu selamanya gagal.
+MIG="$HOME/career/master_cv_v2"
 SRC="$MIG/MASTER_CV.md"
 DIRTY="$MIG/Yunar Prawira Negara - Senior Project Manager Lead.pdf"
 CLEAN="$MIG/CV-gate.pdf"
@@ -30,6 +32,10 @@ printf '%s' "$out" | grep -q "terunggah" && bad "  ... tidak mengunggah apa pun"
 # ── file bersih harus lolos gerbang dan --check harus menahan unggahan ───
 # Jalankan logika gerbangnya saja: sumber di-santitasi lalu diperiksa.
 tmp=$(mktemp -d)
+# sanitize_cv_for_gate.py hanya pernah ada di scratch dan tidak pernah masuk repo,
+# jadi blok ini di-SKIP eksplisit (bukan PASS): gerbang yang sebenarnya adalah
+# pemeriksaan di scripts/upload-cv.sh, dan itu tetap diuji di atas.
+if [ -f "$MIG/sanitize_cv_for_gate.py" ]; then
 python3 "$MIG/sanitize_cv_for_gate.py" "$SRC" "$tmp/gate.md" >/dev/null 2>&1
 rc=$?
 [ "$rc" -eq 0 ] && ok "sanitizer jalan" || bad "sanitizer jalan" "exit=$rc"
@@ -45,6 +51,9 @@ printf '%s' "$txt" | grep -q 'mail@yunarprawira.com' \
   && ok "email tetap ada" || bad "email tetap ada" "email hilang"
 [ "$(wc -l < "$tmp/gate.md")" -eq "$(wc -l < "$SRC")" ] \
   && ok "jumlah baris sama dengan master" || bad "jumlah baris sama dengan master" "berubah"
+else
+  echo "SKIP  sanitizer: sanitize_cv_for_gate.py tidak ada di $MIG (helper ini tidak pernah di-commit)"
+fi
 
 # ── PDF bersih (kalau ada) memang lolos gerbang ──────────────────────────
 if [ -f "$CLEAN" ]; then

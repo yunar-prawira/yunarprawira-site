@@ -63,7 +63,7 @@ PROBE = r"""(() => {
 fails = []
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for page, tag_lang in (("/", "id"), ("/en/", "en")):
+    for page, tag_lang in (("/", "en"), ("/id/", "id")):
         url = "http://127.0.0.1:8899/" + page
         for w, h in ((1440, 900), (1280, 900), (390, 844)):
             pg = b.new_page(viewport={"width": w, "height": h})

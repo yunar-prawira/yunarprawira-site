@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Bangun docs/index.html (ID) dan docs/en/index.html (EN) untuk yunarprawira.com.
+"""Bangun docs/index.html (EN, default) dan docs/id/index.html (ID) untuk yunarprawira.com.
 
 Aturan isi:
 - Tidak ada angka, nama klien, atau klaim yang tidak ada di sumber terverifikasi
   (MASTER_CV.md dan produk yang benar-benar bisa dibuka). Kalau tidak terverifikasi,
   jangan ditulis.
 - Edisi Kilas diambil dari feed saat build; kalau feed mati, halaman tetap dibangun.
-- Dua halaman statis, bukan satu halaman yang ditukar JS: /en/ punya URL sendiri
-  sehingga bisa dibagikan dan diindeks.
+- Dua halaman statis, bukan satu halaman yang ditukar JS: masing-masing punya URL
+  sendiri sehingga bisa dibagikan dan diindeks. Sejak 29 Nov 2026 default situs
+  adalah EN di root; Bahasa Indonesia tinggal di /id/. /en/ hanya stub redirect
+  supaya URL lama tidak mati.
 """
 from __future__ import annotations
 
@@ -23,8 +25,9 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
 TEMPLATE = ROOT / "template.html"
-OUT_ID = ROOT / "docs" / "index.html"
-OUT_EN = ROOT / "docs" / "en" / "index.html"
+OUT_EN = ROOT / "docs" / "index.html"          # default situs
+OUT_ID = ROOT / "docs" / "id" / "index.html"
+OUT_EN_LEGACY = ROOT / "docs" / "en" / "index.html"  # stub redirect -> /
 
 KILAS = "https://kilas.yunarprawira.com"
 FEED = KILAS + "/feed.xml"
@@ -47,7 +50,7 @@ COPY = {
         "desc": "Project manager implementasi HRIS: 15 tahun domain HR, 10 dari 11 implementasi enterprise. Membangun produk AI dan menulis Kilas.",
         "oglocale": "id_ID",
         "sharealt": "Yunar Prawira, project manager implementasi HR technology",
-        "canonical": "https://www.yunarprawira.com/",
+        "canonical": "https://www.yunarprawira.com/id/",
         "jobtitle": "Senior Project Manager / Delivery Lead",
         "skip": "Langsung ke isi",
         "navlabel": "Navigasi utama",
@@ -98,6 +101,12 @@ COPY = {
         "btnmail": "Kirim email",
         "btnlinkedin": "LinkedIn",
         "mailsubject": "Proyek%20%E2%80%94%20satu%20paragraf",
+        "cvsubject": "Permintaan%20CV%20lengkap",
+        # Tombol bahasa tunggal: menyebut bahasa TUJUAN, bukan bahasa aktif.
+        "switchurl": "https://www.yunarprawira.com/",
+        "switchlang": "en",
+        "switchtext": "English",
+        "switchlabel": "Baca halaman ini dalam bahasa Inggris",
     },
     "en": {
         "lang": "en",
@@ -105,7 +114,7 @@ COPY = {
         "desc": "HRIS implementation project manager: 15 years in HR, PM on 10 of 11 enterprise rollouts. I build AI products and write Kilas.",
         "oglocale": "en_GB",
         "sharealt": "Yunar Prawira, HR technology implementation project manager",
-        "canonical": "https://www.yunarprawira.com/en/",
+        "canonical": "https://www.yunarprawira.com/",
         "jobtitle": "Senior Project Manager / Delivery Lead",
         "skip": "Skip to content",
         "navlabel": "Main navigation",
@@ -156,6 +165,11 @@ COPY = {
         "btnmail": "Send email",
         "btnlinkedin": "LinkedIn",
         "mailsubject": "Project%20%E2%80%94%20one%20paragraph",
+        "cvsubject": "Request%20for%20full%20CV",
+        "switchurl": "https://www.yunarprawira.com/id/",
+        "switchlang": "id",
+        "switchtext": "Bahasa Indonesia",
+        "switchlabel": "Baca halaman ini dalam bahasa Indonesia",
     },
 }
 
@@ -290,8 +304,10 @@ def render(lang: str, edisi) -> str:
         "{{NAVWORK}}": esc(copy["navwork"]),
         "{{NAVKILAS}}": esc(copy["navkilas"]),
         "{{NAVCONTACT}}": esc(copy["navcontact"]),
-        "{{CURRENTID}}": ' aria-current="true"' if lang == "id" else "",
-        "{{CURRENTEN}}": ' aria-current="true"' if lang == "en" else "",
+        "{{SWITCHURL}}": copy["switchurl"],
+        "{{SWITCHLANG}}": copy["switchlang"],
+        "{{SWITCHTEXT}}": esc(copy["switchtext"]),
+        "{{SWITCHLABEL}}": esc(copy["switchlabel"]),
         "{{ROLE}}": esc(copy["role"]),
         "{{LEDE}}": esc(copy["lede"]),
         "{{LEDE2}}": esc(copy["lede2"]),
@@ -312,6 +328,7 @@ def render(lang: str, edisi) -> str:
         "{{BTNMAIL}}": esc(copy["btnmail"]),
         "{{BTNLINKEDIN}}": esc(copy["btnlinkedin"]),
         "{{MAILSUBJECT}}": copy["mailsubject"],
+        "{{CVSUBJECT}}": copy["cvsubject"],
         "{{TAHUN}}": str(date.today().year),
     }
     for k, v in subs.items():
@@ -345,13 +362,43 @@ def salin_aset() -> list[str]:
     return copied
 
 
+STUB_EN = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Yunar Prawira</title>
+<link rel="canonical" href="https://www.yunarprawira.com/">
+<meta http-equiv="refresh" content="0; url=/">
+<script>location.replace("/" + location.search + location.hash);</script>
+</head>
+<body>
+<p>This page has moved to <a href="/">www.yunarprawira.com</a>.</p>
+</body>
+</html>
+"""
+
+
+def tulis_stub() -> None:
+    """/en/ dipertahankan sebagai stub redirect (bukan 404) karena URL ini pernah
+    jadi hreflang default dan mungkin sudah diindeks/dibagikan. Halaman EN kini
+    tinggal di root."""
+    OUT_EN_LEGACY.parent.mkdir(parents=True, exist_ok=True)
+    lama = OUT_EN_LEGACY.read_text(encoding="utf-8") if OUT_EN_LEGACY.is_file() else ""
+    if lama != STUB_EN:
+        OUT_EN_LEGACY.write_text(STUB_EN, encoding="utf-8")
+        print("stub docs/en/index.html -> /")
+
+
 def main() -> int:
     edisi = ambil_edisi()
-    for lang, path in (("id", OUT_ID), ("en", OUT_EN)):
+    for lang, path in (("en", OUT_EN), ("id", OUT_ID)):
         html_out = render(lang, edisi)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(html_out, encoding="utf-8")
         print(f"built {path.relative_to(ROOT)} — {len(edisi)} edisi, {len(html_out)} byte")
+    tulis_stub()
     aset = salin_aset()
     print(f"aset: {len(aset)} berkas disalin" if aset else "aset: sudah mutakhir")
     return 0

@@ -38,7 +38,9 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 CV_SRC = Path.home() / "yunarprawira-site/cv_source_MASTER_CV.md"
-CLAIMS = ("51.500", "108", "10 dari 11")
+# Klaim yang wajib muncul per bahasa. Sejak 29 Nov 2026 root = EN, /id/ = ID,
+# jadi angka memakai pemisah yang sesuai bahasanya (51.500 vs 51,500).
+CLAIMS = {"en": ("51,500", "108", "10 of 11"), "id": ("51.500", "108", "10 dari 11")}
 MAX_EDGES, MIN_TARGET, MIN_FONT = 4, 44, 13
 
 fails: list[str] = []
@@ -62,7 +64,7 @@ def static(base: str) -> None:
     if cv_digits is None:
         fails.append(f"sumber CV tidak ada: {CV_SRC}")
 
-    for lang, rel in (("id", "index.html"), ("en", "en/index.html")):
+    for lang, rel in (("en", "index.html"), ("id", "id/index.html")):
         html = (DOCS / rel).read_text(encoding="utf-8")
         t = f"[{lang}]"
         check(f"{t} tanpa placeholder", "{{" not in html)
@@ -89,9 +91,24 @@ def static(base: str) -> None:
                   (target / "index.html").is_file() if target.is_dir() else target.is_file())
 
     if cv_digits is not None:
-        page = (DOCS / "index.html").read_text(encoding="utf-8")
-        for token in CLAIMS:
-            check(f"klaim {token!r} ada di sumber", re.sub(r"\D", "", token) in cv_digits)
+        for lang, rel in (("en", "index.html"), ("id", "id/index.html")):
+            page = (DOCS / rel).read_text(encoding="utf-8")
+            for token in CLAIMS[lang]:
+                check(f"[{lang}] klaim {token!r} ada di halaman + sumber",
+                      token in page and re.sub(r"\D", "", token) in cv_digits)
+
+    # Toggle bahasa tunggal: tepat satu tautan bahasa per halaman, dan /en/ tetap
+    # hidup sebagai stub redirect supaya URL lama tidak 404.
+    for lang, rel, tuj, teks in (("en", "index.html", "/id/", "Bahasa Indonesia"),
+                                 ("id", "id/index.html", "/", "English")):
+        html = (DOCS / rel).read_text(encoding="utf-8")
+        check(f"[{lang}] satu tombol bahasa", html.count('class="langbtn"') == 1)
+        check(f"[{lang}] tombol menunjuk {tuj}", f'href="https://www.yunarprawira.com{tuj}"' in html)
+        check(f"[{lang}] tombol berlabel {teks!r}", f'>{teks}</a>' in html)
+        check(f"[{lang}] tidak ada pasangan tautan ID/EN terpisah",
+              not re.search(r'>ID</a>|>EN</a>', html))
+    stub = (DOCS / "en/index.html").read_text(encoding="utf-8")
+    check("stub /en/ redirect ke root", 'url=/' in stub and "noindex" in stub)
 
 
 PROBE = r"""(() => {
@@ -130,7 +147,7 @@ PROBE = r"""(() => {
 def geometry(base: str) -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for path, lang in (("/", "id"), ("/en/", "en")):
+        for path, lang in (("/", "en"), ("/id/", "id")):
             for w, h in ((1440, 900), (1280, 900), (390, 844)):
                 pg = browser.new_page(viewport={"width": w, "height": h})
                 pg.goto(base + path)

@@ -14,15 +14,18 @@ butuh DNS langsung untuk menerbitkan sertifikat).
 
 - `template.html` — satu-satunya berkas desain. Placeholder `{{...}}` diisi `build.py`.
 - `build.py` — mengambil 3 edisi terbaru dari `kilas.yunarprawira.com/feed.xml` saat build,
-  lalu menulis `docs/index.html` (ID) + `docs/en/index.html` (EN) dan menyalin `assets/` ke
-  `docs/assets/`. Kalau feed mati, halaman tetap dibangun dengan tautan saja.
+  lalu menulis `docs/index.html` (**EN, default**) + `docs/id/index.html` (ID) dan menyalin
+  `assets/` ke `docs/assets/`. `docs/en/index.html` hanya stub redirect ke `/` supaya URL
+  lama tidak 404. Kalau feed mati, halaman tetap dibangun dengan tautan saja.
+- Bahasa pindah lewat **satu** tombol di masthead yang menyebut bahasa tujuan
+  ("English" di `/id/`, "Bahasa Indonesia" di `/`), bukan pasangan tautan ID/EN.
 - `build_cv.py` — menulis `docs/cv/index.html` dari `cv_source_MASTER_CV.md`.
 - `assets/` — sumber aset (CSS, font woff2, `share.png` 1200x630, PDF CV). Disajikan dari
   `docs/assets/`, jangan menaut `/assets/` tanpa lewat build.
 - `audit/check-home.py` — **satu pemeriksaan untuk halaman home**: lapis statis (placeholder,
   satu h1, lang, hreflang, canonical, og:image, JSON-LD, em dash, link MU, klaim vs MASTER_CV)
   plus lapis geometri dari DOM (tepi kiri ≤4, paragraf pendek tidak pecah, target ≥44px,
-  font ≥13px, tanpa overflow) di 1440/1280/390, dua bahasa. Menyajikan `docs/` sendiri di port
+  font ≥13px, tanpa overflow) di 1440/1280/390, dua bahasa (`/` = EN, `/id/` = ID). Menyajikan `docs/` sendiri di port
   acak, jadi tidak butuh server manual. `python3 audit/check-home.py`, exit 1 = ada temuan.
 
 Arah desain: **editorial** (kertas hangat `#FDFCF9`, serif Bitstream Charter, satu aksen

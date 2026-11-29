@@ -8,8 +8,8 @@
 <meta name="color-scheme" content="light">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="{{CANONICAL}}">
-<link rel="alternate" hreflang="id" href="https://www.yunarprawira.com/">
-<link rel="alternate" hreflang="en" href="https://www.yunarprawira.com/en/">
+<link rel="alternate" hreflang="en" href="https://www.yunarprawira.com/">
+<link rel="alternate" hreflang="id" href="https://www.yunarprawira.com/id/">
 <link rel="alternate" hreflang="x-default" href="https://www.yunarprawira.com/">
 <meta property="og:title" content="{{TITLE}}">
 <meta property="og:description" content="{{DESC}}">
@@ -44,9 +44,8 @@
 <nav aria-label="{{NAVLABEL}}">
 <a href="#work">{{NAVWORK}}</a><a href="#kilas">{{NAVKILAS}}</a><a href="#contact">{{NAVCONTACT}}</a>
 </nav>
-<div class="languages" role="group" aria-label="Bahasa / Language">
-<a href="https://www.yunarprawira.com/" lang="id" hreflang="id"{{CURRENTID}}>ID</a>
-<a href="https://www.yunarprawira.com/en/" lang="en" hreflang="en"{{CURRENTEN}}>EN</a>
+<div class="languages">
+<a class="langbtn" href="{{SWITCHURL}}" hreflang="{{SWITCHLANG}}" lang="{{SWITCHLANG}}" aria-label="{{SWITCHLABEL}}">{{SWITCHTEXT}}</a>
 </div>
 </div></header>
 
@@ -58,7 +57,7 @@
 <p class="lede">{{LEDE}}</p>
 <p class="lede-2">{{LEDE2}}</p>
 <div class="actions">
-<a class="btn" href="mailto:mail@yunarprawira.com?subject=Permintaan%20CV%20lengkap%20-%20Yunar%20Prawira">{{BTNCV}}</a>
+<a class="btn" href="mailto:mail@yunarprawira.com?subject={{CVSUBJECT}}%20-%20Yunar%20Prawira">{{BTNCV}}</a>
 <a class="btn btn-ghost" href="#contact">{{BTNTALK}}</a>
 </div>
 </section>

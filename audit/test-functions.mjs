@@ -65,9 +65,14 @@ check("maks 3 unduhan", K.MAX_DOWNLOADS === 3, String(K.MAX_DOWNLOADS));
 check("1 per email per hari", K.PER_EMAIL_PER_DAY === 1);
 
 /* ── stampFooter pada PDF NYATA ─────────────────────────────────────────── */
+// PDF nyata dari master CV. JANGAN menunjuk ~/.hermes/cache/scratch/...: direktori
+// itu dipangkas otomatis tiap 24 jam, sehingga tes ini dulu menghijau hanya pada
+// hari fixture-nya dibuat lalu gagal dengan ERR_INVALID_ARG_TYPE (bukan kegagalan
+// produk, tapi gerbang deploy ikut mati).
 const candidates = [
+  "/home/ubuntu/career/master_cv_v2/Yunar Prawira Negara - Senior Project Manager Lead.pdf",
+  "/home/ubuntu/career/gp/Yunar Prawira Negara - Senior Project Manager Lead.pdf",
   "/home/ubuntu/yunarprawira-site/assets/Yunar-Prawira-CV.pdf",
-  "/home/ubuntu/.hermes/cache/scratch/email-mig/Yunar Prawira Negara - Senior Project Manager Lead.pdf",
 ];
 const pdfPath = candidates.find((p) => existsSync(p));
 if (!pdfPath) {
