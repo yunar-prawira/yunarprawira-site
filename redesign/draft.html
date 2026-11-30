@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow">
+<script>
+/* Tema ditentukan sebelum CSS dilukis: pilihan tersimpan menang, kalau belum ada
+   ikut preferensi sistem. Tanpa ini, mode gelap akan berkedip terang dulu. */
+(function(){var d=document.documentElement,t=null;
+try{t=localStorage.getItem("yp-theme")}catch(e){}
+if(t!=="dark"&&t!=="light"){t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}
+d.setAttribute("data-theme",t);})();
+</script>
+<link rel="canonical" href="{{CANONICAL}}">
+<link rel="alternate" hreflang="en" href="https://www.yunarprawira.com/draft/">
+<link rel="alternate" hreflang="id" href="https://www.yunarprawira.com/draft/id/">
+<link rel="alternate" hreflang="x-default" href="https://www.yunarprawira.com/draft/">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="{{CANONICAL}}">
+<meta property="og:site_name" content="Yunar Prawira">
+<meta property="og:locale" content="{{OGLOCALE}}">
+<meta property="og:image" content="https://www.yunarprawira.com/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{SHAREALT}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.yunarprawira.com/assets/share.png">
+<link rel="preload" href="/draft/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/draft/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/draft/assets/draft.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' fill='%23D70015'/></svg>">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Yunar Prawira Negara",
+"url":"https://www.yunarprawira.com/","jobTitle":"{{JOBTITLE}}",
+"address":{"@type":"PostalAddress","addressLocality":"Jakarta","addressCountry":"ID"},
+"knowsAbout":["HRIS implementation","Project management","Payroll and PPh21 compliance","AI automation"],
+"knowsLanguage":["id","en"],
+"sameAs":["https://linkedin.com/in/yunarprawira","https://github.com/yunar-prawira"]}
+</script>
+</head>
+<body>
+
+<div class="strip"><div class="wrap">
+<span class="strip-tag">{{STRIPTAG}}</span>
+<span class="strip-note">{{STRIPNOTE}}</span>
+<a class="strip-link" href="https://www.yunarprawira.com/">{{STRIPLIVE}}</a>
+<span class="strip-sep" aria-hidden="true">/</span>
+<a class="strip-link" href="{{DRAFTOTHER}}" hreflang="{{OTHERLANG}}">{{STRIPOTHER}}</a>
+</div></div>
+
+<a class="skip" href="#main">{{SKIP}}</a>
+
+<header class="masthead"><div class="wrap">
+<a class="who" href="#main">Yunar Prawira<span class="city">Jakarta</span></a>
+<nav aria-label="{{NAVLABEL}}">
+<a href="#work">{{NAVWORK}}</a><a href="#kilas">{{NAVKILAS}}</a><a href="#contact">{{NAVCONTACT}}</a>
+</nav>
+<div class="languages">
+<button class="themebtn" type="button" id="themebtn" aria-pressed="false" aria-label="{{THEMELABEL}}">
+<svg class="ico ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+<svg class="ico ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.2v2.4M12 19.4v2.4M2.2 12h2.4M19.4 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M18.9 5.1l-1.7 1.7M6.8 17.2l-1.7 1.7"/></svg>
+<span class="themebtn-txt" aria-hidden="true">{{THEMETXT}}</span>
+</button>
+<a class="langswitch" href="{{SWITCHURL}}" hreflang="{{SWITCHLANG}}" aria-label="{{SWITCHLABEL}}"><span class="langtrack"><span class="seg{{ENACTIVE}}" lang="en">EN</span><span class="seg{{IDACTIVE}}" lang="id">ID</span></span></a>
+</div>
+</div></header>
+
+<main id="main">
+
+<section class="hero"><div class="wrap hero-grid">
+<div class="hero-copy">
+<p class="eyebrow"><span class="dot" aria-hidden="true"></span>{{ROLE}}</p>
+<h1>{{NAME}}</h1>
+<p class="lede">{{LEDE}}</p>
+<p class="lede2">{{LEDE2}}</p>
+<div class="actions">
+<a class="btn" href="mailto:mail@yunarprawira.com?subject={{CVSUBJECT}}">{{BTNCV}}</a>
+<a class="btn btn-ghost" href="#contact">{{BTNTALK}}</a>
+</div>
+</div>
+<aside class="rail" aria-label="{{PROOFHEAD}}">
+<p class="rail-head">{{PROOFHEAD}}</p>
+<ul class="stats">
+{{PROOF}}
+</ul>
+</aside>
+</div></section>
+
+<div class="rule-accent" aria-hidden="true"></div>
+
+<section id="work"><div class="wrap">
+<div class="sec-head">
+<h2>{{WORKHEAD}}</h2>
+<p class="sec-note">{{WORKLEAD}}</p>
+</div>
+<ol class="records">
+{{WORKITEMS}}
+</ol>
+<p class="folio">{{PORTFOLIO}}</p>
+</div></section>
+
+<section id="kilas"><div class="wrap">
+<div class="sec-head">
+<h2>{{KILASHEAD}}</h2>
+<p class="sec-note"><a class="text-link" href="https://kilas.yunarprawira.com/">{{KILASALL}}</a></p>
+</div>
+{{EDITIONS}}
+</div></section>
+
+<section id="contact" class="contact"><div class="wrap">
+<h2>{{CONTACTHEAD}}</h2>
+<p class="pitch">{{CONTACTPITCH}}</p>
+<p class="ask">{{CONTACTASK}}</p>
+<div class="actions">
+<a class="btn btn-light" href="mailto:mail@yunarprawira.com?subject={{MAILSUBJECT}}">{{BTNMAIL}}</a>
+<a class="btn btn-outline" href="https://linkedin.com/in/yunarprawira">{{BTNLINKEDIN}}</a>
+</div>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+<span class="copyright">Yunar Prawira · {{TAHUN}}</span>
+<nav class="foot-links" aria-label="{{FOOTNAV}}">
+<a href="https://linkedin.com/in/yunarprawira">LinkedIn</a>
+<a href="https://github.com/yunar-prawira">GitHub</a>
+<a href="https://kilas.yunarprawira.com/feed.xml">RSS Kilas</a>
+<a href="mailto:mail@yunarprawira.com">{{MAIL}}</a>
+</nav>
+</div></footer>
+
+<script>
+document.documentElement.classList.add('js');
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById('themebtn');
+  var txt=btn.querySelector('.themebtn-txt');
+  function label(){
+    var dark=root.getAttribute('data-theme')==='dark';
+    btn.setAttribute('aria-pressed',dark?'true':'false');
+    btn.setAttribute('aria-label',dark?'Dark theme on. Switch to light':'Light theme on. Switch to dark');
+    if(txt)txt.textContent=dark?'Light':'Dark';
+  }
+  label();
+  btn.addEventListener('click',function(){
+    var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('yp-theme',next)}catch(e){}
+    label();
+  });
+  // Ikut perubahan preferensi sistem hanya kalau pengguna belum memilih sendiri.
+  if(window.matchMedia){
+    var mq=matchMedia('(prefers-color-scheme: dark)');
+    var onSys=function(e){
+      var saved=null;try{saved=localStorage.getItem('yp-theme')}catch(err){}
+      if(saved==='dark'||saved==='light')return;
+      root.setAttribute('data-theme',e.matches?'dark':'light');label();
+    };
+    if(mq.addEventListener)mq.addEventListener('change',onSys);
+  }
+
+  var els=document.querySelectorAll('[data-reveal]');
+  var calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(calm||!('IntersectionObserver' in window)){for(var i=0;i<els.length;i++)els[i].classList.add('in');return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},
+    {rootMargin:'0px 0px -6% 0px'});
+  for(var j=0;j<els.length;j++)io.observe(els[j]);
+})();
+</script>
+</body>
+</html>
