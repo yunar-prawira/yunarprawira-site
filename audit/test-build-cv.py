@@ -130,6 +130,19 @@ else:
     check("  file secret ada (kalau tidak, mode mailto benar)",
           "gate=mailto" in log, log[-120:])
 
+# ── D. form memanggil API absolut (halaman di GitHub Pages, API di Pages) ─
+# Regresi nyata: action relatif "/api/request-cv" membuat fetch 404 di www
+# dan pengunjung hanya melihat "tidak bisa menghubungi server".
+check("D. action form absolut ke Cloudflare Pages",
+      'action="https://yunarprawira.pages.dev/api/request-cv"' in html,
+      "action masih relatif -> fetch akan 404 di GitHub Pages")
+check("  data-api-base tersedia untuk JS",
+      'data-api-base="https://yunarprawira.pages.dev"' in html)
+check("  js tidak memakai path relatif",
+      'fetch("/api/request-cv"' not in (ROOT / "assets" / "cv-gate.js").read_text())
+check("  worker punya handler OPTIONS (CORS preflight)",
+      "onRequestOptions" in (ROOT / "functions" / "api" / "request-cv.js").read_text())
+
 # repo harus ditinggal dalam kondisi build normal (sitekey dari file)
 build()
 

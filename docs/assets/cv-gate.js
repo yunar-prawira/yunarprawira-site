@@ -10,6 +10,11 @@
   var form = document.querySelector("[data-cv-gate]");
   if (!form) return;
 
+  // Halaman /cv/ disajikan GitHub Pages (tanpa Functions). API-nya ada di
+  // Cloudflare Pages, jadi panggilan HARUS absolut — path relatif "/api/..."
+  // akan 404 dan pengunjung melihat "tidak bisa menghubungi server".
+  var API_BASE = form.dataset.apiBase || "https://yunarprawira.pages.dev";
+
   var status = form.querySelector("[data-cv-status]");
   var button = form.querySelector("button[type=submit]");
   var successBox = form.querySelector("[data-cv-success]");
@@ -33,7 +38,7 @@
       turnstileToken: String(data.get("cf-turnstile-response") || ""),
     };
 
-    fetch("/api/request-cv", {
+    fetch(API_BASE + "/api/request-cv", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

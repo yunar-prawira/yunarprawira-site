@@ -194,7 +194,7 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
   <p class="cvgate-note">CV lengkap dikirim lewat email berisi tautan pribadi — berlaku 7 hari,
   maksimal 3 unduhan. Email dipakai untuk mengirim CV ini saja.</p>
 
-  <form data-cv-gate action="/api/request-cv" method="post" novalidate>
+  <form data-cv-gate data-api-base="https://yunarprawira.pages.dev" action="https://yunarprawira.pages.dev/api/request-cv" method="post" novalidate>
     <label for="cvgate-email">Email</label>
     <input id="cvgate-email" name="email" type="email" required
            autocomplete="email" placeholder="nama@perusahaan.com"

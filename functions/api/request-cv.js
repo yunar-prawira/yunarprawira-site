@@ -26,16 +26,41 @@ const MAX_DOWNLOADS = 3;
 const PER_EMAIL_PER_DAY = 1;
 const GLOBAL_PER_DAY = 50;
 
+const ALLOWED_ORIGINS = [
+  "https://www.yunarprawira.com",
+  "https://yunarprawira.com",
+  "https://yunarprawira.pages.dev",
+];
+
+function corsHeaders(request) {
+  const origin = request.headers.get("Origin") || "";
+  const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    "Access-Control-Allow-Origin": allow,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
+  };
+}
+
+// Preflight: halaman /cv/ disajikan GitHub Pages, API-nya di Pages, jadi
+// browser mengirim OPTIONS lintas-origin lebih dulu. Tanpa ini fetch gagal
+// dan pengunjung melihat "tidak bisa menghubungi server".
+export async function onRequestOptions({ request }) {
+  return new Response(null, { status: 204, headers: corsHeaders(request) });
+}
+
 export async function onRequestPost({ request, env }) {
   try {
     const { email, turnstileToken } = await request.json();
 
     const emailError = validateEmail(email);
-    if (emailError) return json({ ok: false, error: emailError }, 400);
+    if (emailError) return json({ ok: false, error: emailError }, 400, request);
 
     const remoteIp = request.headers.get("CF-Connecting-IP") || "";
     const human = await verifyTurnstile(turnstileToken, remoteIp, env);
-    if (!human) return json({ ok: false, error: "verifikasi manusia gagal" }, 403);
+    if (!human) return json({ ok: false, error: "verifikasi manusia gagal" }, 403, request);
 
     const day = new Date().toISOString().slice(0, 10);
     const emailKey = `rl:email:${day}:${email.toLowerCase()}`;
@@ -43,11 +68,11 @@ export async function onRequestPost({ request, env }) {
 
     const alreadyAsked = Number(await env.CV_DOWNLOADS.get(emailKey)) || 0;
     if (alreadyAsked >= PER_EMAIL_PER_DAY) {
-      return json({ ok: false, error: "sudah diminta hari ini — cek inbox" }, 429);
+      return json({ ok: false, error: "sudah diminta hari ini — cek inbox" }, 429, request);
     }
     const globalCount = Number(await env.CV_DOWNLOADS.get(globalKey)) || 0;
     if (globalCount >= GLOBAL_PER_DAY) {
-      return json({ ok: false, error: "batas harian tercapai" }, 429);
+      return json({ ok: false, error: "batas harian tercapai" }, 429, request);
     }
 
     const exp = Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS;
@@ -66,16 +91,16 @@ export async function onRequestPost({ request, env }) {
       expirationTtl: 24 * 60 * 60,
     });
 
-    return json({ ok: true });
+    return json({ ok: true }, 200, request);
   } catch (err) {
     // Jangan bocorkan detail internal ke klien; catat di log Worker.
     console.error("request-cv failed", err);
-    return json({ ok: false, error: "gagal memproses permintaan" }, 500);
+    return json({ ok: false, error: "gagal memproses permintaan" }, 500, request);
   }
 }
 
-export async function onRequestGet() {
-  return json({ ok: false, error: "gunakan POST" }, 405);
+export async function onRequestGet({ request }) {
+  return json({ ok: false, error: "gunakan POST" }, 405, request);
 }
 
 /* ── validasi & keamanan ────────────────────────────────────────────────── */
@@ -248,11 +273,10 @@ async function notifyYunar({ email, exp, request }, env) {
   }).catch(() => {});
 }
 
-function json(payload, status = 200) {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
-  });
+function json(payload, status = 200, request = null) {
+  const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
+  if (request) Object.assign(headers, corsHeaders(request));
+  return new Response(JSON.stringify(payload), { status, headers });
 }
 
 export const _internals = { TOKEN_TTL_SECONDS, MAX_DOWNLOADS, PER_EMAIL_PER_DAY, GLOBAL_PER_DAY };
