@@ -32,6 +32,25 @@ butuh DNS langsung untuk menerbitkan sertifikat).
 Arah desain: **editorial** (kertas hangat `#FDFCF9`, serif Bitstream Charter, satu aksen
 `#D70015`, Inter untuk body). Skala font 13/15/16/20/24/80.
 
+### Draft redesign (`/draft/`)
+
+`/draft/` = versi redesign untuk dibandingkan dengan production, **bukan** halaman yang
+dilayani di `/`. Sumbernya di `redesign/` (template + CSS + font), dibangun oleh
+`build_draft.py` yang mengimpor `COPY` dan parser feed dari `build.py` — jadi klaim dan
+edisi Kilas selalu sama dengan production. Halaman diberi `noindex,nofollow` dan strip
+"Draft" di atas.
+
+```bash
+cd ~/yunarprawira-site && python3 build_draft.py   # tulis docs/draft/ + docs/draft/id/
+git add docs/draft && git commit -m "draft: ..." && git push origin master
+python3 audit/check-draft.py                       # statis + geometri, dua tema, dua bahasa
+python3 audit/test-theme.py                        # toggle, persistensi, anti-flash, kontras
+```
+
+Tema terang/gelap: tombol di masthead, pilihan disimpan di `localStorage['yp-theme']`,
+default ikut `prefers-color-scheme`, disetel inline di `<head>` supaya tidak kedip.
+Alasan desain + kriteria terima: `redesign/DESIGN.md`.
+
 ### Deploy
 
 ```bash
