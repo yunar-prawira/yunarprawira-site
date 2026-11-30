@@ -9,7 +9,9 @@ satu aksen maroon) supaya /cv tidak terasa seperti situs lain.
 from __future__ import annotations
 
 import html
+import json
 import os
+import pathlib
 import re
 from pathlib import Path
 
@@ -18,11 +20,18 @@ SRC = ROOT / "cv_source_MASTER_CV.md"
 OUT = ROOT / "docs" / "cv" / "index.html"
 
 # Sitekey Turnstile publik. Bukan rahasia: nilainya memang tampil di HTML.
-# Ganti lewat env TURNSTILE_SITEKEY saat build, tanpa menyentuh kode.
-# Placeholder ini harus diganti dengan sitekey asli setelah Yunar membuat widget;
-# sampai itu terjadi, form tetap tampil tapi verifikasi akan gagal (dan mailto
-# fallback muncul), jadi tidak ada jalur yang diam-diam terbuka.
-TURNSTILE_SITEKEY = os.environ.get("TURNSTILE_SITEKEY", "0x4AAAAAAA_PLACEHOLDER")
+# Urutan: env TURNSTILE_SITEKEY -> ~/.hermes/secrets/turnstile.json -> placeholder.
+# Dibaca dari file supaya build tidak bergantung pada env yang cuma ada di satu shell.
+TURNSTILE_SITEKEY = os.environ.get("TURNSTILE_SITEKEY", "")
+if not TURNSTILE_SITEKEY:
+    _ts = pathlib.Path.home() / ".hermes" / "secrets" / "turnstile.json"
+    if _ts.is_file():
+        try:
+            TURNSTILE_SITEKEY = json.loads(_ts.read_text()).get("sitekey", "")
+        except (json.JSONDecodeError, OSError):
+            TURNSTILE_SITEKEY = ""
+if not TURNSTILE_SITEKEY:
+    TURNSTILE_SITEKEY = "0x4AAAAAAA_PLACEHOLDER"
 PLACEHOLDER_SITEKEY = "0x4AAAAAAA_PLACEHOLDER"
 
 # Penanda blok form di TEMPLATE. Saat sitekey belum asli, seluruh blok ini

@@ -189,10 +189,28 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
 <p class="p">Bahasa Indonesia (native) · English (professional working proficiency). Available immediately — open to Indonesia-based, hybrid, remote and regional Southeast Asia roles; occasional travel accepted.</p>
 
 <section class="cvgate" aria-labelledby="cvgate-title">
+<!--GATE:BEGIN-->
   <h2 id="cvgate-title">Minta CV lengkap</h2>
-  <p class="cvgate-note">CV lengkap saya kirim lewat email, tanpa nomor telepon di dalamnya.
-  Tulis satu baris saja — siapa Anda dan untuk peran apa.</p>
-  <p><a class="cvgate-cta" href="mailto:mail@yunarprawira.com?subject=Permintaan%20CV%20lengkap">Minta CV lengkap lewat email</a></p>
+  <p class="cvgate-note">CV lengkap dikirim lewat email berisi tautan pribadi — berlaku 7 hari,
+  maksimal 3 unduhan. Email dipakai untuk mengirim CV ini saja.</p>
+
+  <form data-cv-gate action="/api/request-cv" method="post" novalidate>
+    <label for="cvgate-email">Email</label>
+    <input id="cvgate-email" name="email" type="email" required
+           autocomplete="email" placeholder="nama@perusahaan.com"
+           inputmode="email" spellcheck="false">
+    <div class="cf-turnstile" data-sitekey="0x4AAAAAAGZYgDUz07fw9vNe" data-theme="light"></div>
+    <button type="submit">Kirim tautan CV</button>
+    <p data-cv-status role="status" aria-live="polite" hidden></p>
+    <p data-cv-mailto hidden>
+      Atau <a href="mailto:mail@yunarprawira.com?subject=Permintaan%20CV%20lengkap">minta langsung lewat email</a>.
+    </p>
+  </form>
+
+  <div data-cv-success hidden>
+    <p><strong>Terkirim.</strong> Cek inbox (dan folder spam) untuk tautan CV-nya.</p>
+  </div>
+<!--GATE:END-->
 </section>
 </main>
 

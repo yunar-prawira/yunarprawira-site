@@ -4,7 +4,9 @@ Bukan test suite repo (repo ini tidak punya harness Python untuk build_cv).
 Jalankan: python3 audit/test-build-cv.py
 """
 import importlib.util
+import json
 import os
+import pathlib
 import subprocess
 import sys
 from pathlib import Path
@@ -58,17 +60,34 @@ except ValueError:
 # ── build nyata, dua mode ─────────────────────────────────────────────────
 OUT = ROOT / "docs" / "cv" / "index.html"
 
-def build(sitekey=None):
+def build(sitekey="__FROM_FILE__", no_secret_file=False):
+    """Build /cv/. sitekey='__FROM_FILE__' = biarkan dibaca dari secrets.
+
+    Untuk menguji mode mailto, file secret harus disembunyikan: sejak sitekey
+    asli tersimpan di ~/.hermes/secrets/turnstile.json, "tanpa env" TIDAK lagi
+    berarti placeholder.
+    """
     env = dict(os.environ)
     env.pop("TURNSTILE_SITEKEY", None)
-    if sitekey:
+    if sitekey and sitekey != "__FROM_FILE__":
         env["TURNSTILE_SITEKEY"] = sitekey
-    r = subprocess.run([sys.executable, str(ROOT / "build_cv.py")], env=env,
-                       capture_output=True, text=True)
-    return r.returncode, r.stdout + r.stderr, OUT.read_text(encoding="utf-8")
+    secrets = pathlib.Path.home() / ".hermes" / "secrets" / "turnstile.json"
+    hidden = None
+    if no_secret_file and secrets.exists():
+        hidden = secrets.with_suffix(".json.verifybak")
+        secrets.rename(hidden)
+    try:
+        r = subprocess.run([sys.executable, str(ROOT / "build_cv.py")], env=env,
+                           capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr, OUT.read_text(encoding="utf-8")
+    finally:
+        if hidden is not None:
+            hidden.rename(secrets)
 
-rc, log, html = build(None)
-check("build tanpa sitekey sukses", rc == 0, log[-200:])
+
+# ── A. TIDAK ADA sitekey sama sekali (env kosong + file disembunyikan) ────
+rc, log, html = build(no_secret_file=True)
+check("A. build tanpa sitekey apa pun sukses", rc == 0, log[-200:])
 check("  mode mailto dilaporkan", "gate=mailto" in log, log[-120:])
 check("  tidak ada form di HTML", 'data-cv-gate' not in html)
 check("  tidak ada turnstile di HTML", 'cf-turnstile' not in html)
@@ -87,8 +106,9 @@ check("  masthead berupa landmark <header>", '<header class="masthead">' in html
 check("  nav punya aria-label", '<nav aria-label="Navigasi utama">' in html)
 check("  print tetap sembunyikan masthead", ".masthead,footer{display:none}" in html)
 
+# ── B. sitekey diberikan lewat env ───────────────────────────────────────
 rc, log, html = build("0x4AAAAAAA_REALKEY123")
-check("build dengan sitekey sukses", rc == 0, log[-200:])
+check("B. build dengan sitekey env sukses", rc == 0, log[-200:])
 check("  mode form dilaporkan", "gate=form" in log, log[-120:])
 check("  form ada", 'data-cv-gate' in html)
 check("  turnstile ada", 'cf-turnstile' in html)
@@ -96,9 +116,22 @@ check("  sitekey tersubstitusi", 'data-sitekey="0x4AAAAAAA_REALKEY123"' in html,
 check("  tanpa CTA mailto-only", "cvgate-cta" not in html)
 check("  tidak ada {{...}} tersisa", "{{" not in html)
 
-# kembali ke placeholder supaya repo tidak tertinggal dalam kondisi form
-build(None)
-check("repo dikembalikan ke mode mailto", "gate=mailto" in build(None)[1])
+# ── C. sitekey dibaca dari file secret (kondisi produksi) ────────────────
+secrets_file = pathlib.Path.home() / ".hermes" / "secrets" / "turnstile.json"
+rc, log, html = build()
+check("C. build tanpa env, sitekey dari file", rc == 0, log[-200:])
+if secrets_file.is_file():
+    real = json.loads(secrets_file.read_text()).get("sitekey", "")
+    check("  mode form dilaporkan", "gate=form" in log, log[-120:])
+    check("  sitekey asli tersubstitusi", f'data-sitekey="{real}"' in html, real[:16])
+    check("  form + turnstile ada",
+          'data-cv-gate' in html and "cf-turnstile" in html)
+else:
+    check("  file secret ada (kalau tidak, mode mailto benar)",
+          "gate=mailto" in log, log[-120:])
+
+# repo harus ditinggal dalam kondisi build normal (sitekey dari file)
+build()
 
 print(f"\n{len(fails)} gagal" if fails else "\nSEMUA LULUS")
 sys.exit(1 if fails else 0)
