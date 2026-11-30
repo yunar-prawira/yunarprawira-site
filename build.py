@@ -102,11 +102,13 @@ COPY = {
         "btnlinkedin": "LinkedIn",
         "mailsubject": "Proyek%20%E2%80%94%20satu%20paragraf",
         "cvsubject": "Permintaan%20CV%20lengkap",
-        # Tombol bahasa tunggal: menyebut bahasa TUJUAN, bukan bahasa aktif.
+        # Switch bahasa: dua segmen EN/ID, segmen aktif ditandai. Tombol selalu
+        # menunjuk bahasa LAIN, jadi satu kontrol menggantikan dua tautan lama.
         "switchurl": "https://www.yunarprawira.com/",
         "switchlang": "en",
-        "switchtext": "English",
-        "switchlabel": "Baca halaman ini dalam bahasa Inggris",
+        "enactive": "",
+        "idactive": " on",
+        "switchlabel": "Bahasa: Indonesia aktif. Ganti ke English",
     },
     "en": {
         "lang": "en",
@@ -168,8 +170,9 @@ COPY = {
         "cvsubject": "Request%20for%20full%20CV",
         "switchurl": "https://www.yunarprawira.com/id/",
         "switchlang": "id",
-        "switchtext": "Bahasa Indonesia",
-        "switchlabel": "Baca halaman ini dalam bahasa Indonesia",
+        "enactive": " on",
+        "idactive": "",
+        "switchlabel": "Language: English active. Switch to Indonesian",
     },
 }
 
@@ -306,7 +309,8 @@ def render(lang: str, edisi) -> str:
         "{{NAVCONTACT}}": esc(copy["navcontact"]),
         "{{SWITCHURL}}": copy["switchurl"],
         "{{SWITCHLANG}}": copy["switchlang"],
-        "{{SWITCHTEXT}}": esc(copy["switchtext"]),
+        "{{ENACTIVE}}": copy["enactive"],
+        "{{IDACTIVE}}": copy["idactive"],
         "{{SWITCHLABEL}}": esc(copy["switchlabel"]),
         "{{ROLE}}": esc(copy["role"]),
         "{{LEDE}}": esc(copy["lede"]),

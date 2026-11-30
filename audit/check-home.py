@@ -99,12 +99,17 @@ def static(base: str) -> None:
 
     # Toggle bahasa tunggal: tepat satu tautan bahasa per halaman, dan /en/ tetap
     # hidup sebagai stub redirect supaya URL lama tidak 404.
-    for lang, rel, tuj, teks in (("en", "index.html", "/id/", "Bahasa Indonesia"),
-                                 ("id", "id/index.html", "/", "English")):
+    for lang, rel, tuj, aktif, mati in (("en", "index.html", "/id/", "EN", "ID"),
+                                        ("id", "id/index.html", "/", "ID", "EN")):
         html = (DOCS / rel).read_text(encoding="utf-8")
-        check(f"[{lang}] satu tombol bahasa", html.count('class="langbtn"') == 1)
-        check(f"[{lang}] tombol menunjuk {tuj}", f'href="https://www.yunarprawira.com{tuj}"' in html)
-        check(f"[{lang}] tombol berlabel {teks!r}", f'>{teks}</a>' in html)
+        check(f"[{lang}] satu switch bahasa", html.count('class="langswitch"') == 1)
+        check(f"[{lang}] switch menunjuk {tuj}", f'href="https://www.yunarprawira.com{tuj}"' in html)
+        check(f"[{lang}] dua segmen EN + ID",
+              html.count('class="seg') == 2 and ">EN</span>" in html and ">ID</span>" in html)
+        check(f"[{lang}] segmen {aktif} ditandai aktif",
+              f'<span class="seg on" lang="{aktif.lower()}">{aktif}</span>' in html)
+        check(f"[{lang}] segmen {mati} tidak aktif",
+              f'<span class="seg" lang="{mati.lower()}">{mati}</span>' in html)
         check(f"[{lang}] tidak ada pasangan tautan ID/EN terpisah",
               not re.search(r'>ID</a>|>EN</a>', html))
     stub = (DOCS / "en/index.html").read_text(encoding="utf-8")

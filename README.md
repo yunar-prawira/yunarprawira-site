@@ -17,8 +17,9 @@ butuh DNS langsung untuk menerbitkan sertifikat).
   lalu menulis `docs/index.html` (**EN, default**) + `docs/id/index.html` (ID) dan menyalin
   `assets/` ke `docs/assets/`. `docs/en/index.html` hanya stub redirect ke `/` supaya URL
   lama tidak 404. Kalau feed mati, halaman tetap dibangun dengan tautan saja.
-- Bahasa pindah lewat **satu** tombol di masthead yang menyebut bahasa tujuan
-  ("English" di `/id/`, "Bahasa Indonesia" di `/`), bukan pasangan tautan ID/EN.
+- Bahasa pindah lewat **satu** switch dua segmen (`EN`/`ID`) di masthead; segmen
+  yang aktif terisi penuh, jadi status bahasa terbaca sekilas. Klik = pindah ke
+  bahasa lain. Bukan pasangan tautan ID/EN terpisah.
 - `build_cv.py` — menulis `docs/cv/index.html` dari `cv_source_MASTER_CV.md`.
 - `assets/` — sumber aset (CSS, font woff2, `share.png` 1200x630, PDF CV). Disajikan dari
   `docs/assets/`, jangan menaut `/assets/` tanpa lewat build.

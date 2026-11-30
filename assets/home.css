@@ -37,12 +37,20 @@ h1,h2,h3{font-family:var(--display);font-weight:400}
 .who{color:var(--muted)}
 nav{display:flex;flex-wrap:wrap;gap:0 24px}
 nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:4px}
-/* Toggle bahasa tunggal: satu tombol yang menyebut bahasa TUJUAN. */
+/* Switch bahasa: satu kontrol bentuk ON/OFF. Dua segmen EN/ID, segmen yang lagi
+   aktif terisi penuh — jadi status terbaca tanpa harus membandingkan dua tautan. */
 .languages{display:flex}
-.langbtn{display:inline-flex;align-items:center;justify-content:center;
-  min-height:44px;min-width:44px;padding:8px 4px;color:var(--muted);
-  font-family:var(--mono);font-size:var(--label);line-height:1;white-space:nowrap}
-.langbtn:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.langswitch{display:inline-flex;align-items:center;min-height:44px;padding-inline:2px}
+.langtrack{display:inline-flex;align-items:stretch;overflow:hidden;
+  border:1px solid var(--hairline);border-radius:2px;background:transparent}
+.langtrack .seg{display:inline-flex;align-items:center;justify-content:center;
+  min-width:30px;height:22px;padding-inline:6px;color:var(--muted);
+  font-family:var(--mono);font-size:12px;line-height:1;letter-spacing:.06em}
+.langtrack .seg.on{background:var(--ink);color:var(--bg);font-weight:700}
+.langswitch:hover .langtrack{border-color:var(--ink)}
+.langswitch:hover .seg:not(.on){color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){
+  .langswitch .langtrack,.langswitch .seg{transition:background-color .15s ease,color .15s ease,border-color .15s ease}}
 
 /* ---------- hero ---------- */
 .hero{padding-block:80px 64px}
