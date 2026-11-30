@@ -74,7 +74,7 @@ body{transition:background-color .2s var(--ease),color .2s var(--ease)}
   font-family:var(--display);font-size:19px;letter-spacing:-.01em}
 .who .city{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 nav{display:flex;flex-wrap:wrap;gap:0 4px}
-nav a{display:inline-flex;align-items:center;min-height:44px;padding-inline:12px;
+nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:12px;
   font-size:var(--small);color:var(--muted)}
 nav a:hover{color:var(--ink)}
 .languages{display:flex;align-items:center;gap:6px}
@@ -106,8 +106,8 @@ nav a:hover{color:var(--ink)}
 /* ---------- hero ---------- */
 .hero{padding-block:72px 64px}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:56px;align-items:start}
-.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:0 0 auto}
 h1{margin-top:22px;font-size:clamp(52px,8.2vw,104px);line-height:.94;letter-spacing:-.035em;
   font-weight:300;text-wrap:balance}
@@ -128,7 +128,7 @@ h1{margin-top:22px;font-size:clamp(52px,8.2vw,104px);line-height:.94;letter-spac
 
 /* rail: strip angka, bukan kartu */
 .rail{border-top:2px solid var(--ink);padding-top:16px}
-.rail-head{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.rail-head{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .stats{list-style:none;padding:0;margin:4px 0 0}
 .stats li{display:block;padding-block:18px;border-bottom:1px solid var(--hair)}
 .stats li:last-child{border-bottom:0}
@@ -143,38 +143,37 @@ h1{margin-top:22px;font-size:clamp(52px,8.2vw,104px);line-height:.94;letter-spac
 /* ---------- section shell ---------- */
 section{padding-block:56px 76px;border-top:1px solid var(--hair)}
 .hero{border-top:0}
-.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 32px;
-  margin-bottom:8px}
+.sec-head{margin-bottom:8px}
 h2{font-size:var(--h2);line-height:1.2}
-.sec-note{font-size:var(--small);color:var(--muted);max-width:44ch}
+.sec-note{margin-top:10px;font-size:var(--small);color:var(--muted);max-width:56ch}
 .text-link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--small);font-weight:600;
   color:var(--accent);border-bottom:1px solid currentColor;padding-bottom:1px}
 .text-link:hover{color:var(--accent-deep)}
 
 /* ---------- records: nomor mono + isi ---------- */
 .records{list-style:none;padding:0;margin:16px 0 0;counter-reset:rec}
-.records li{display:grid;grid-template-columns:64px minmax(0,1fr) 190px;gap:8px 32px;
+.records li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 28px;
   padding-block:28px;border-top:1px solid var(--hair);align-items:start}
-.records .num{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted);
-  font-variant-numeric:tabular-nums;padding-top:8px}
+.records .num{font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--muted);
+  font-variant-numeric:tabular-nums;padding-top:9px}
 .records h3{font-size:26px;line-height:1.2}
-.records .what{margin-top:10px;font-size:var(--text);line-height:1.6;max-width:56ch}
-.records .result{margin-top:10px;font-size:var(--small);line-height:1.55;color:var(--muted);max-width:56ch}
+.records .what{margin-top:10px;font-size:var(--text);line-height:1.6;max-width:52ch}
+.records .result{margin-top:10px;font-size:var(--small);line-height:1.55;color:var(--muted);max-width:52ch}
 .records .result b{font-weight:600;color:var(--ink)}
-.records .links{display:flex;flex-direction:column;gap:2px;justify-self:end;text-align:right;padding-top:2px}
+.records .links{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:14px}
 .records li:hover h3{color:var(--accent)}
-.folio{margin-top:28px;font-size:var(--small);color:var(--muted)}
-.folio a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--hair-strong);
-  text-underline-offset:4px}
+.folio{margin-top:28px;font-size:var(--small);color:var(--muted);max-width:64ch}
+.folio a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:underline;
+  text-decoration-color:var(--hair-strong);text-underline-offset:4px}
 .folio a:hover{text-decoration-color:var(--accent)}
 
 /* ---------- kilas ---------- */
 .daftar-edisi{list-style:none;padding:0;margin:24px 0 0}
 .edisi{display:grid;grid-template-columns:132px minmax(0,1fr);gap:4px 32px;
   padding-block:20px;border-top:1px solid var(--hair)}
-.edisi-meta{display:flex;flex-direction:column;gap:2px;font-family:var(--mono);font-size:12px;
-  color:var(--muted);letter-spacing:.02em;padding-top:6px}
-.edisi-judul{display:inline-flex;align-items:center;min-height:32px;font-family:var(--display);
+.edisi-meta{display:flex;flex-direction:column;gap:2px;font-family:var(--mono);font-size:13px;
+  color:var(--muted);letter-spacing:.02em;padding-top:5px}
+.edisi-judul{display:inline-flex;align-items:center;min-height:44px;font-family:var(--display);
   font-size:22px;line-height:1.3;margin-top:-2px;max-width:44ch}
 .edisi-judul:hover{color:var(--accent)}
 .edisi-ringkas{margin-top:8px;font-size:var(--small);line-height:1.55;color:var(--muted);max-width:62ch}
@@ -183,7 +182,7 @@ h2{font-size:var(--h2);line-height:1.2}
 /* ---------- contact: panel gelap ---------- */
 section.contact{border-top:0;background:var(--panel);color:var(--panel-fg);padding-block:88px}
 .contact h2{font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-.025em;max-width:22ch}
-.contact .pitch{margin-top:20px;font-size:var(--lead);line-height:1.5;color:var(--panel-soft);max-width:48ch}
+.contact .pitch{margin-top:20px;font-size:var(--lead);line-height:1.5;color:var(--panel-soft);max-width:44ch}
 .contact .ask{margin-top:14px;font-size:var(--small);line-height:1.6;color:var(--panel-muted);max-width:52ch}
 .btn-light{background:var(--panel-fg);border-color:var(--panel-fg);color:var(--panel)}
 .btn-light:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -212,8 +211,7 @@ footer a:hover{color:var(--ink)}
 @media(max-width:1024px){
   .hero-grid{grid-template-columns:minmax(0,1fr);gap:40px}
   .rail{max-width:520px}
-  .records li{grid-template-columns:48px minmax(0,1fr);}
-  .records .links{grid-column:2;justify-self:start;text-align:left;flex-direction:row;flex-wrap:wrap;gap:0 24px}
+  .records li{grid-template-columns:40px minmax(0,1fr);gap:4px 20px}
 }
 @media(max-width:720px){
   :root{--gutter:20px;--h2:26px;--lead:18px;--text:16px}
