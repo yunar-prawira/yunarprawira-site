@@ -185,6 +185,19 @@ async function sendLinkEmail({ email, link, exp }, env) {
     "Yunar Prawira",
   ].join("\n");
 
+  // Jalur utama: outbox di KV, dikirim oleh outbox-worker di VM lewat SMTP
+  // iCloud (terbukti DKIM+SPF pass dengan From mail@yunarprawira.com).
+  // Alasan: Worker Cloudflare tidak bisa SMTP, dan Resend menambah satu
+  // ketergantungan berbayar untuk sesuatu yang sudah bisa dilakukan sendiri.
+  if (!env.RESEND_API_KEY) {
+    await env.CV_DOWNLOADS.put(
+      `out:${Date.now()}:${crypto.randomUUID()}`,
+      JSON.stringify({ to: email, subject: "CV lengkap — Yunar Prawira", text, link }),
+      { expirationTtl: 7 * 24 * 60 * 60 },
+    );
+    return;
+  }
+
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
