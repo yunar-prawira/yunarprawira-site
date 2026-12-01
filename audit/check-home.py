@@ -85,10 +85,21 @@ def static(base: str) -> None:
         check(f"{t} tanpa link MU", "manutd-dashboard" not in html)
         check(f"{t} skip link sebelum main", html.index('class="skip"') < html.index("<main"))
         check(f"{t} mailto ada", "mailto:mail@yunarprawira.com" in html)
-        for href in sorted(set(re.findall(r'href="(/(?:en/|cv/|assets/[^"]*))"', html))):
-            target = DOCS / href.lstrip("/")
-            check(f"{t} {href} resolve",
-                  (target / "index.html").is_file() if target.is_dir() else target.is_file())
+        # Halaman production: diindeks, ada toggle tema, tanpa strip pembanding,
+        # dan skrip tema berada di head supaya tidak kedip terang.
+        check(f"{t} indexable", 'name="robots" content="index,follow' in html)
+        check(f"{t} tanpa strip draft", 'class="strip"' not in html)
+        check(f"{t} toggle tema ada", html.count('id="themebtn"') == 1)
+        check(f"{t} label tema dua arah", 'data-label-light=' in html and 'data-label-dark=' in html)
+        check(f"{t} skrip tema di head (anti-flash)",
+              html.index("yp-theme") < html.index("</head>"))
+        # Aset kini dirujuk relatif terhadap halaman ("assets/...", "../assets/..."),
+        # jadi resolusi dihitung dari folder berkas halamannya, bukan dari root.
+        for ref in sorted(set(re.findall(r'(?:href|src)="([^"#?]*(?:\.css|\.woff2|\.png|\.js))"', html))):
+            if ref.startswith("data:") or ref.startswith("http"):
+                continue
+            target = (DOCS / rel).parent / ref
+            check(f"{t} {ref} resolve", target.resolve().is_file(), str(target))
 
     if cv_digits is not None:
         for lang, rel in (("en", "index.html"), ("id", "id/index.html")):

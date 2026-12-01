@@ -79,16 +79,31 @@ def static() -> None:
         check(f"{t} toggle tema ada", html.count('id="themebtn"') == 1)
         check(f"{t} skrip tema di head (anti-flash)",
               html.index("yp-theme") < html.index("</head>"))
-        for href in sorted(set(re.findall(r'href="(/draft/assets/[^"]*)"', html))
-                           | set(re.findall(r'src="(/draft/assets/[^"]*)"', html))):
-            target = DOCS / href.lstrip("/")
-            check(f"{t} {href} resolve", target.is_file())
+        # Pratinjau memakai sheet aset yang sama dengan production, dirujuk relatif
+        # terhadap halaman ("../assets/..."), jadi tidak ada salinan gaya terpisah.
+        for ref in sorted(set(re.findall(r'(?:href|src)="([^"#?]*\.(?:css|woff2|png|js))"', html))):
+            if ref.startswith("http") or ref.startswith("data:"):
+                continue
+            target = (p.parent / ref).resolve()
+            check(f"{t} {ref} resolve", target.is_file(), str(target))
         for token in CLAIMS[lang]:
             check(f"{t} klaim {token!r} ada + sumber",
                   token in html and re.sub(r"\D", "", token) in cv_digits)
         # switch bahasa menunjuk halaman draft yang benar
         tuj = "/draft/id/" if lang == "en" else "/draft/"
         check(f"{t} switch bahasa -> {tuj}", f'href="{tuj}"' in html)
+
+        # Pratinjau dan production dirender kode yang sama; satu-satunya beda yang
+        # diizinkan ada di kepala/atribut. Teks yang dibaca pengunjung harus identik,
+        # jadi tidak ada klaim yang cuma ada di salah satu versi.
+        prod = (DOCS / ("index.html" if lang == "en" else "id/index.html")).read_text(encoding="utf-8")
+
+        def main_text(h: str) -> str:
+            body = re.search(r"<main.*?</main>", h, re.S).group(0)
+            body = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", body, flags=re.S)
+            return " ".join(re.sub(r"<[^>]+>", " ", body).split())
+
+        check(f"{t} teks <main> identik dengan production", main_text(html) == main_text(prod))
 
 
 PROBE = r"""(() => {

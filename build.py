@@ -28,12 +28,34 @@ TEMPLATE = ROOT / "template.html"
 OUT_EN = ROOT / "docs" / "index.html"          # default situs
 OUT_ID = ROOT / "docs" / "id" / "index.html"
 OUT_EN_LEGACY = ROOT / "docs" / "en" / "index.html"  # stub redirect -> /
+OUT_DRAFT = ROOT / "docs" / "draft" / "index.html"    # pratinjau, noindex
+OUT_DRAFT_ID = ROOT / "docs" / "draft" / "id" / "index.html"
 
 KILAS = "https://kilas.yunarprawira.com"
 FEED = KILAS + "/feed.xml"
 PORTFOLIO = ("https://valiant-headstand-331.notion.site/"
              "Yunar-s-Portfolio-3bad563c825c804e9167ed2d68f1b0c6")
 EMAIL = "mail@yunarprawira.com"
+DRAFT_BASE = "https://www.yunarprawira.com/draft"
+
+# Strip pembanding hanya untuk varian /draft/. Ditaruh di build.py supaya isi
+# halaman production dan draft dihasilkan kode yang sama persis.
+DRAFT_STRIP = {
+    "en": ('<div class="strip"><div class="wrap">'
+           '<span class="strip-tag">Draft</span>'
+           '<span class="strip-note">Redesign preview. Production is untouched.</span>'
+           '<a class="strip-link" href="https://www.yunarprawira.com/">Production version</a>'
+           '<span class="strip-sep" aria-hidden="true">/</span>'
+           '<a class="strip-link" href="{{BASE}}/id/" hreflang="id">Indonesian</a>'
+           '</div></div>'),
+    "id": ('<div class="strip"><div class="wrap">'
+           '<span class="strip-tag">Draf</span>'
+           '<span class="strip-note">Pratinjau redesign. Versi production tidak diubah.</span>'
+           '<a class="strip-link" href="https://www.yunarprawira.com/">Versi production</a>'
+           '<span class="strip-sep" aria-hidden="true">/</span>'
+           '<a class="strip-link" href="{{BASE}}/" hreflang="en">English</a>'
+           '</div></div>'),
+}
 
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus",
          "September", "Oktober", "November", "Desember"]
@@ -109,6 +131,13 @@ COPY = {
         "enactive": "",
         "idactive": " on",
         "switchlabel": "Bahasa: Indonesia aktif. Ganti ke English",
+        # Label + teks tombol tema. Dua bahasa teks: tawaran ke gelap dan ke terang.
+        "themelabel_dark": "Tema terang aktif. Ganti ke gelap",
+        "themelabel_light": "Tema gelap aktif. Ganti ke terang",
+        "themetxt_dark": "Gelap",
+        "themetxt_light": "Terang",
+        "footnav": "Tautan kaki",
+        "mail": "mail@yunarprawira.com",
     },
     "en": {
         "lang": "en",
@@ -173,6 +202,12 @@ COPY = {
         "enactive": " on",
         "idactive": "",
         "switchlabel": "Language: English active. Switch to Indonesian",
+        "themelabel_dark": "Light theme on. Switch to dark",
+        "themelabel_light": "Dark theme on. Switch to light",
+        "themetxt_dark": "Dark",
+        "themetxt_light": "Light",
+        "footnav": "Footer",
+        "mail": "mail@yunarprawira.com",
     },
 }
 
@@ -253,9 +288,11 @@ def baris_edisi(ed: dict, lang: str) -> str:
         meta = f'<span class="date">{esc(tanggal)}</span> <span class="no">{esc(no)}</span>'
         read = ""
     ringkas_html = (f'\n<p class="edisi-ringkas">{esc(ringkas)}</p>' if ringkas else "")
-    return f"""<li class="edisi">
-<a class="edisi-judul" href="{esc(ed['link'])}">{esc(judul)}</a>{ringkas_html}
+    return f"""<li class="edisi" data-reveal>
 <p class="edisi-meta">{meta}</p>
+<div>
+<a class="edisi-judul" href="{esc(ed['link'])}">{esc(judul)}</a>{ringkas_html}
+</div>
 </li>"""
 
 
@@ -271,34 +308,83 @@ def blok_kilas(edisi, lang: str) -> str:
 
 def blok_proof(copy: dict) -> str:
     return "\n".join(
-        f'<li><span class="val">{esc(v)}</span>'
+        f'<li data-reveal><span class="val">{esc(v)}</span>'
         f'<span class="lbl">{esc(l)}</span></li>'
         for v, l in copy["proof"])
 
 
 def blok_work(copy: dict) -> str:
+    """Rekaman bernomor: angka urut hanya alat navigasi visual, bukan peringkat.
+    Isi per item tetap persis dari COPY, tanpa angka atau klaim tambahan."""
     items = []
-    for item in copy["work"]:
+    for i, item in enumerate(copy["work"], start=1):
         links = "".join(
             f'<a class="text-link" href="{esc(href)}">{esc(label)}</a>'
             for label, href in item["links"])
-        items.append(f"""<li>
+        items.append(f"""<li data-reveal>
+<span class="num" aria-hidden="true">{i:02d}</span>
+<div class="body">
 <h3>{esc(item['title'])}</h3>
 <p class="what">{esc(item['what'])}</p>
 <p class="result">{esc(item['result'])}</p>
 <p class="links">{links}</p>
+</div>
 </li>""")
     return "\n".join(items)
 
 
-def render(lang: str, edisi) -> str:
+def render(lang: str, edisi, *, draft: bool = False) -> str:
+    """Render satu bahasa. `draft=True` menulis varian pratinjau: noindex, canonical
+    dan hreflang di bawah /draft/, plus strip pembanding di atas halaman. Semua isi
+    lain identik dengan production, jadi tidak ada klaim yang bisa berbeda diam-diam.
+    """
     copy = COPY[lang]
     out = TEMPLATE.read_text(encoding="utf-8")
+    # Aset memakai path berakar situs (/assets, /draft/assets) supaya halaman bisa
+    # diuji dari server lokal docs/ dan tetap benar di domain; canonical/hreflang
+    # memakai URL absolut.
+    # ../assets: relatif terhadap halaman, jadi /id/ dan /draft/id/ tidak menunjuk
+    # /id/assets yang tidak ada, dan server lokal docs/ tetap melayani CSS-nya.
+    # Satu salinan aset untuk semua halaman (docs/assets/). Kedalaman path dihitung
+    # dari lokasi halaman, jadi root memakai "assets", /id/ dan /draft/ memakai
+    # "../assets", dan /draft/id/ memakai "../../assets". Pratinjau memakai sheet
+    # yang sama dengan production, jadi tidak ada gaya yang bisa berbeda diam-diam.
+    depth = (1 if lang == "id" else 0) + (1 if draft else 0)
+    asset = "../" * depth + "assets"
+    if draft:
+        canonical = f"{DRAFT_BASE}/" if lang == "en" else f"{DRAFT_BASE}/id/"
+        h_en, h_id, h_x = f"{DRAFT_BASE}/", f"{DRAFT_BASE}/id/", f"{DRAFT_BASE}/"
+        robots = "noindex,nofollow"
+        strip = DRAFT_STRIP[lang].replace("{{BASE}}", "/draft")
+        switchurl = "/draft/id/" if lang == "en" else "/draft/"
+    else:
+        canonical = copy["canonical"]
+        h_en, h_id = "https://www.yunarprawira.com/", "https://www.yunarprawira.com/id/"
+        h_x = h_en
+        robots = "index,follow,max-image-preview:large"
+        strip = ""
+        switchurl = copy["switchurl"]
+    portfolio = (f'{esc(copy["portfoliolabel"])}'
+                 f'<a class="text-link" href="{esc(PORTFOLIO)}" target="_blank" '
+                 f'rel="noopener noreferrer">{esc(copy["portfoliocta"])}</a>')
     subs = {
+        "{{ROBOTS}}": robots,
+        "{{STRIP}}": strip,
+        "{{ASSET}}": asset,
+        "{{HREFLANG_EN}}": h_en,
+        "{{HREFLANG_ID}}": h_id,
+        "{{HREFLANG_X}}": h_x,
+        "{{PORTFOLIO}}": portfolio,
+        "{{THEMELABEL_DARK}}": esc(copy["themelabel_dark"]),
+        "{{THEMELABEL_LIGHT}}": esc(copy["themelabel_light"]),
+        "{{THEMETXT_DARK}}": esc(copy["themetxt_dark"]),
+        "{{THEMETXT_LIGHT}}": esc(copy["themetxt_light"]),
+        "{{FOOTNAV}}": esc(copy["footnav"]),
+        "{{MAIL}}": esc(copy["mail"]),
         "{{LANG}}": copy["lang"],
         "{{TITLE}}": esc(copy["title"]),
         "{{DESC}}": esc(copy["desc"]),
-        "{{CANONICAL}}": copy["canonical"],
+        "{{CANONICAL}}": canonical,
         "{{OGLOCALE}}": copy["oglocale"],
         "{{SHAREALT}}": esc(copy["sharealt"]),
         "{{JOBTITLE}}": esc(copy["jobtitle"]),
@@ -307,7 +393,7 @@ def render(lang: str, edisi) -> str:
         "{{NAVWORK}}": esc(copy["navwork"]),
         "{{NAVKILAS}}": esc(copy["navkilas"]),
         "{{NAVCONTACT}}": esc(copy["navcontact"]),
-        "{{SWITCHURL}}": copy["switchurl"],
+        "{{SWITCHURL}}": switchurl,
         "{{SWITCHLANG}}": copy["switchlang"],
         "{{ENACTIVE}}": copy["enactive"],
         "{{IDACTIVE}}": copy["idactive"],
@@ -337,12 +423,11 @@ def render(lang: str, edisi) -> str:
     }
     for k, v in subs.items():
         out = out.replace(k, v)
-    # Stopgap portfolio: tautan Notion diberi label jelas dan buka tab baru.
-    ph = f'{esc(copy["portfoliolabel"])}<a class="text-link" href="{esc(PORTFOLIO)}" target="_blank" rel="noopener noreferrer">{esc(copy["portfoliocta"])}</a>'
-    out = out.replace("<ul class=\"work\">", f'<p class="lede-2">{ph}</p>\n<ul class="work">')
-    sisa = re.findall(r"\{\{[A-Z0-9]+\}\}", out)
+    sisa = re.findall(r"\{\{[A-Z0-9_]+\}\}", out)
     if sisa:
         raise SystemExit(f"gagal: placeholder belum terisi: {sorted(set(sisa))}")
+    # Penanda build = hash isi halaman, dipakai deploy.sh untuk membuktikan versi
+    # yang tersaji memang build ini.
     sig = hashlib.sha256(out.encode("utf-8")).hexdigest()[:12]
     return out.replace("</head>", f"<!-- build {sig} -->\n</head>", 1)
 
@@ -402,7 +487,21 @@ def main() -> int:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(html_out, encoding="utf-8")
         print(f"built {path.relative_to(ROOT)} — {len(edisi)} edisi, {len(html_out)} byte")
+    # Varian pratinjau dirender oleh kode yang sama; satu-satunya perbedaan ada di
+    # render(draft=True): robots, canonical di bawah /draft/, dan strip pembanding.
+    for lang, path in (("en", OUT_DRAFT), ("id", OUT_DRAFT_ID)):
+        html_out = render(lang, edisi, draft=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(html_out, encoding="utf-8")
+        print(f"built {path.relative_to(ROOT)} — pratinjau")
     tulis_stub()
+    # Pratinjau memakai sheet aset yang sama; salinan lama di bawah /draft/assets
+    # dibuang supaya tidak ada gaya basi yang diam-diam menang.
+    legacy = ROOT / "docs" / "draft" / "assets"
+    if legacy.is_dir():
+        import shutil
+        shutil.rmtree(legacy)
+        print("hapus docs/draft/assets (aset kini satu salinan di docs/assets)")
     aset = salin_aset()
     print(f"aset: {len(aset)} berkas disalin" if aset else "aset: sudah mutakhir")
     return 0
