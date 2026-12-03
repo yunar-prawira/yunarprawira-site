@@ -104,7 +104,7 @@ COPY = {
                 "title": "PM Screening Simulator",
                 "what": "Ujian seleksi project manager dengan tiga format soal, timer absolut, dan penilaian per topik. Keluar di tengah ujian berarti sesi berakhir, sama seperti asesmen sungguhan.",
                 "result": "Data ujian tersimpan lokal, jadi hasil bisa ditinjau ulang tanpa server.",
-                "links": [("Buka simulator", "https://pm-screening-simulator.vercel.app/")],
+                "links": [("Buka simulator", "https://pm-screening.yunarprawira.com/")],
             },
             {
                 "title": "Kilas",
@@ -177,7 +177,7 @@ COPY = {
                 "title": "PM Screening Simulator",
                 "what": "A project manager screening exam with three question formats, an absolute timer, and scoring per topic. Leaving mid-exam ends the session, the way a real assessment does.",
                 "result": "Exam data stays on the device, so results can be reviewed without a server.",
-                "links": [("Open simulator", "https://pm-screening-simulator.vercel.app/")],
+                "links": [("Open simulator", "https://pm-screening.yunarprawira.com/")],
             },
             {
                 "title": "Kilas",
