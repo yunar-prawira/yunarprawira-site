@@ -98,7 +98,7 @@ COPY = {
                 "title": "Kalkulator PPh21",
                 "what": "Kalkulator pajak penghasilan karyawan Indonesia yang jalan penuh di browser: tarif progresif, PTKP, dan rincian potongan tanpa perlu login.",
                 "result": "Dipakai untuk memeriksa perhitungan payroll sebelum periode tutup buku.",
-                "links": [("Buka kalkulator", "https://kalkulator-pph21-pi.vercel.app/")],
+                "links": [("Buka kalkulator", "https://kalkulatorpph21.yunarprawira.com/")],
             },
             {
                 "title": "PM Screening Simulator",
@@ -171,7 +171,7 @@ COPY = {
                 "title": "PPh21 Calculator",
                 "what": "Indonesian employee income tax calculator that runs entirely in the browser: progressive brackets, PTKP allowances, and a full withholding breakdown with no login.",
                 "result": "Built to check payroll figures before a period closes.",
-                "links": [("Open calculator", "https://kalkulator-pph21-pi.vercel.app/")],
+                "links": [("Open calculator", "https://kalkulatorpph21.yunarprawira.com/")],
             },
             {
                 "title": "PM Screening Simulator",
