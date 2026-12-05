@@ -95,7 +95,10 @@ def static(base: str) -> None:
               html.index("yp-theme") < html.index("</head>"))
         # Aset kini dirujuk relatif terhadap halaman ("assets/...", "../assets/..."),
         # jadi resolusi dihitung dari folder berkas halamannya, bukan dari root.
-        for ref in sorted(set(re.findall(r'(?:href|src)="([^"#?]*(?:\.css|\.woff2|\.png|\.js))"', html))):
+        # Ikon/manifest ikut diperiksa: favicon yang menunjuk berkas hilang tidak
+        # membuat halaman gagal render, jadi tanpa asersi ini regresinya senyap.
+        for ref in sorted(set(re.findall(
+                r'(?:href|src)="([^"#?]*(?:\.css|\.woff2|\.png|\.js|\.svg|\.ico|\.webmanifest))"', html))):
             if ref.startswith("data:") or ref.startswith("http"):
                 continue
             target = (DOCS / rel).parent / ref
